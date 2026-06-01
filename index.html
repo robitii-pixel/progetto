@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e4f4b">
+<title>Programmazione territoriale basata sui bisogni della popolazione</title>
+<style>
+  :root{
+    --paper:#f4efe6;
+    --surface:#fffdf8;
+    --ink:#1b1a16;
+    --muted:#605a4f;
+    --faint:#8a8275;
+    --line:#e3dccd;
+    --teal:#0e4f4b;
+    --teal-soft:#0e4f4b14;
+    --clay:#bf552d;
+    --clay-soft:#bf552d12;
+    --shadow:0 1px 2px rgba(27,26,22,.035), 0 4px 14px rgba(27,26,22,.04);
+    --serif:"New York", ui-serif, Charter, "Iowan Old Style", Georgia, serif;
+    --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* atmospheric paper texture */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(120% 80% at 100% 0%, #0e4f4b10, transparent 55%),
+      radial-gradient(120% 80% at 0% 100%, #bf552d0d, transparent 55%);
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 20px}
+
+  /* progress bar */
+  #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--clay);z-index:60;transition:width .1s linear}
+
+  /* top nav */
+  header.top{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(140%) blur(12px);
+    -webkit-backdrop-filter:saturate(140%) blur(12px);
+    background:rgba(244,239,230,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .top .wrap{display:flex;align-items:center;gap:12px;height:54px}
+  .badge{font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+  .badge b{color:var(--clay)}
+  nav.chips{margin-left:auto;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:62%}
+  nav.chips::-webkit-scrollbar{display:none}
+  nav.chips a{
+    flex:0 0 auto;font-size:12.5px;color:var(--muted);text-decoration:none;
+    padding:6px 11px;border-radius:100px;border:1px solid var(--line);white-space:nowrap;
+    transition:.18s;font-weight:500;
+  }
+  nav.chips a:hover,nav.chips a.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+  /* hero */
+  .hero{padding:54px 0 40px}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);font-weight:700;margin-bottom:18px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,9vw,52px);line-height:1.04;letter-spacing:-.01em}
+  .lede{margin-top:20px;font-size:clamp(16px,4.4vw,19px);color:var(--muted);max-width:46ch;line-height:1.55}
+  .rule{height:1px;background:var(--line);margin:34px 0}
+
+  /* sections */
+  section{padding:30px 0;scroll-margin-top:64px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:14px}
+  .kicker .no{font-family:var(--serif);font-style:italic;color:var(--clay);font-size:15px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(25px,6.6vw,34px);line-height:1.12;letter-spacing:-.01em;margin-bottom:16px}
+  h3{font-family:var(--sans);font-weight:700;font-size:17px;margin:22px 0 8px;letter-spacing:-.01em}
+  p{font-size:16.5px;color:#2c2a24;margin-bottom:14px}
+  p.muted{color:var(--muted)}
+  .small{font-size:13.5px;color:var(--faint);line-height:1.5}
+  strong{font-weight:650}
+  .accent{color:var(--clay);font-weight:600}
+
+  /* cards */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:14px}
+
+  /* the two logics */
+  .flow{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+  .flow .row{border-radius:16px;padding:18px;border:1px solid var(--line)}
+  .flow .old{background:#efece5}
+  .flow .new{background:linear-gradient(180deg,#0e4f4b,#0c413e);border-color:transparent}
+  .flow .row .lab{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:12px}
+  .flow .old .lab{color:var(--faint)}
+  .flow .new .lab{color:#9fd6cf}
+  .steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .pill{font-size:14px;font-weight:600;padding:8px 13px;border-radius:100px;white-space:nowrap}
+  .old .pill{background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .new .pill{background:#ffffff18;border:1px solid #ffffff2e;color:#fff}
+  .arrow{opacity:.5;font-size:14px}
+  .new .arrow{color:#9fd6cf;opacity:.8}
+  .flow-note{font-size:16.5px;color:#2c2a24;margin-top:14px;line-height:1.6}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow)}
+  .stat .n{font-family:var(--serif);font-weight:600;font-size:clamp(28px,8vw,38px);line-height:1;color:var(--teal);letter-spacing:-.02em}
+  .stat .n.clay{color:var(--clay)}
+  .stat .t{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
+  .stat.wide{grid-column:1/-1}
+  .stat.wide .n{font-size:clamp(24px,6vw,30px)}
+
+  /* journey before/after */
+  .journey{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+  .lane{border-radius:16px;padding:18px;border:1px solid var(--line)}
+  .lane.today{background:#efece5}
+  .lane.with{background:var(--teal-soft);border-color:#0e4f4b33}
+  .lane .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .lane .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:4px 9px;border-radius:6px}
+  .lane.today .tag{background:#ddd6c8;color:#6b6457}
+  .lane.with .tag{background:var(--teal);color:#fff}
+  .lane .sub{font-size:13.5px;color:var(--muted);font-style:italic}
+  .seq{list-style:none;display:flex;flex-direction:column;gap:0}
+  .seq li{position:relative;padding:8px 0 8px 26px;font-size:15px;color:#2c2a24;border-left:2px solid var(--line);margin-left:6px}
+  .seq.with li{border-left-color:#0e4f4b55}
+  .seq li::before{content:"";position:absolute;left:-6px;top:15px;width:9px;height:9px;border-radius:50%;background:#c5bdae}
+  .seq.today li::before{background:#b8b0a0}
+  .seq.with li::before{background:var(--teal)}
+  .seq li.bad{color:var(--clay);font-weight:600}
+  .seq li.good{color:var(--teal);font-weight:600}
+
+  /* comparison table (02 / 03) — shared grammar */
+  .cmp{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px;background:var(--surface)}
+  .cmp .hd{display:grid;grid-template-columns:1fr 1fr}
+  .cmp .hd>div{padding:11px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;background:#efece5}
+  .cmp .hd .a{color:#8a8474}
+  .cmp .hd .b{color:var(--teal);border-left:1px solid var(--line)}
+  .cmp .r{border-top:1px solid var(--line)}
+  .cmp .r .lbl{padding:11px 14px 0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--clay)}
+  .cmp .r .pr{display:grid;grid-template-columns:1fr 1fr}
+  .cmp .r .pr>div{padding:6px 14px 13px;font-size:14.5px;line-height:1.42}
+  .cmp .r .pr .a{color:var(--muted)}
+  .cmp .r .pr .b{color:#1f3d3a;border-left:1px solid var(--line);background:var(--teal-soft)}
+  /* chains: vertical flow comparison (oggi / proposta) */
+  .chains{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-items:start}
+  .chains .col{display:flex;flex-direction:column}
+  .chains .ch-head{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;margin-bottom:14px;min-height:14px;line-height:1.3}
+  .chains .col.oggi .ch-head{color:var(--faint)}
+  .chains .col.prop .ch-head{color:var(--teal)}
+  .chains .node{position:relative;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.34;background:var(--surface);margin-bottom:24px}
+  .chains .node:last-child{margin-bottom:0}
+  .chains .node:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font-size:12px;color:var(--faint);font-weight:700}
+  .chains .col.oggi .node{color:var(--muted)}
+  .chains .col.prop .node{color:#1f3d3a;border-color:#0e4f4b2e}
+  .chains .node.end{font-weight:700}
+  .chains .col.oggi .node.end{color:var(--clay);border-color:#bf552d4d;background:var(--clay-soft)}
+  .chains .col.prop .node.end{color:var(--teal);border-color:var(--teal);background:var(--teal-soft)}
+  /* analysis -> action mapping */
+  .a2a{margin:14px 0 4px;display:flex;flex-direction:column;gap:9px}
+  .a2a .row{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:8px}
+  .a2a .obs{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:13px;color:var(--muted);line-height:1.3}
+  .a2a .arr{text-align:center;color:var(--clay);font-weight:700;font-size:15px}
+  .a2a .act{background:var(--teal-soft);border:1px solid #0e4f4b33;border-radius:11px;padding:9px 11px;font-size:13px;color:#1f3d3a;font-weight:600;line-height:1.3}
+
+  /* lists */
+  ul.clean{list-style:none;margin:6px 0}
+  ul.clean li{position:relative;padding:9px 0 9px 26px;font-size:16px;color:#2c2a24;border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:17px;width:7px;height:7px;border-radius:2px;background:var(--clay)}
+  ul.clean.teal li::before{background:var(--teal)}
+
+  .meas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .meas span{font-size:13.5px;font-weight:600;background:var(--clay-soft);color:var(--clay);padding:7px 12px;border-radius:100px;border:1px solid #bf552d2b}
+
+  /* timeline */
+  .tl{margin-top:8px;position:relative;padding-left:8px}
+  .tl .step{position:relative;padding:0 0 22px 30px;border-left:2px solid var(--line)}
+  .tl .step:last-child{border-left-color:transparent;padding-bottom:0}
+  .tl .dot{position:absolute;left:-9px;top:0;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--teal);display:grid;place-items:center}
+  .tl .dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  .tl .when{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--clay);margin-bottom:2px}
+  .tl .what{font-size:15.5px;color:#2c2a24}
+
+  /* callout */
+  .callout{background:var(--teal);color:#fff;border-radius:18px;padding:24px 22px;box-shadow:var(--shadow)}
+  .callout .q{font-family:var(--serif);font-size:20px;line-height:1.35;font-weight:500}
+  .callout p{color:#d6ebe8;font-size:15px;margin:12px 0 0}
+
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);margin-top:20px}
+  footer .compliance{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  footer .compliance span{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--teal);border:1px solid #0e4f4b33;padding:6px 12px;border-radius:8px;background:var(--teal-soft)}
+  footer .small{margin-bottom:6px}
+
+  /* synthesis overview */
+  .synth{display:grid;grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-top:6px}
+  .synth .item{padding:14px 18px;border-bottom:1px solid var(--line)}
+  .synth .item:last-child{border-bottom:0}
+  .synth .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--clay);margin-bottom:4px}
+  .synth .v{font-size:15.5px;color:#2c2a24;line-height:1.5}
+
+  /* positioning vs existing functions */
+  .pos{display:flex;flex-direction:column;gap:0;margin-top:6px}
+  .pos .it{padding:16px 0;border-bottom:1px solid var(--line)}
+  .pos .it:last-child{border-bottom:0}
+  .pos .nm{font-weight:700;font-size:15.5px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .pos .nm::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--clay);flex:0 0 auto}
+  .pos .ds{font-size:15px;color:var(--muted);line-height:1.5}
+  .pos .ds b{color:var(--teal);font-weight:650}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease}
+  .rv.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+  @media(max-width:619px){
+    .badge{display:none}
+    nav.chips{margin-left:0;max-width:100%}
+  }
+  @media(min-width:620px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .journey{flex-direction:row}
+    .lane{flex:1}
+    .synth .item{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline}
+    .synth .k{margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<header class="top">
+  <div class="wrap">
+    <span class="badge">Programmazione territoriale · <b>Documento di lavoro</b></span>
+    <nav class="chips" id="chips">
+      <a href="#sintesi">In sintesi</a>
+      <a href="#nodo">Il nodo</a>
+      <a href="#percorso">Il percorso</a>
+      <a href="#logiche">Due logiche</a>
+      <a href="#cifre">In cifre</a>
+      <a href="#metodo">Il metodo</a>
+      <a href="#funzione">La lettura dei bisogni</a>
+      <a href="#posizionamento">Posizionamento</a>
+      <a href="#attesa">Bisogni in attesa</a>
+      <a href="#perche-ora">Perché ora</a>
+      <a href="#pilota">Progetto pilota</a>
+      <a href="#produce">Cosa produce</a>
+      <a href="#azione">Dall'analisi all'azione</a>
+      <a href="#governance">Governance</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero rv">
+    <div class="eyebrow">Documento di lavoro · Maggio 2026</div>
+    <h1>Programmazione territoriale basata sui bisogni della popolazione</h1>
+    <p class="lede">Il Distretto sta trasformando il proprio modello territoriale e investe risorse rilevanti — Case della Comunità, COT, Ospedali di Comunità, telemedicina, assistenza domiciliare. Il punto critico non è costruire nuove strutture, ma capire come utilizzarle per rispondere ai bisogni reali della popolazione. Questo richiede una conoscenza strutturata di come le persone fragili utilizzano il sistema sanitario e sociosanitario, di dove i percorsi si interrompono e di quali bisogni restano insoddisfatti — una lettura che oggi manca, e su cui le decisioni di programmazione possono finalmente poggiare. Si costruisce sui dati già disponibili.</p>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- IN SINTESI -->
+  <section id="sintesi" class="rv">
+    <div class="kicker"><span class="no">00</span> La proposta in sintesi</div>
+    <h2>Gli elementi essenziali.</h2>
+    <p style="font-size:17px;color:#2c2a24;line-height:1.55;margin-bottom:18px">Per sei mesi, sperimentare una <strong>lettura strutturata dei bisogni della popolazione e dei percorsi assistenziali</strong>: una persona già in organico ricostruisce, sui dati che già esistono, come le persone fragili utilizzano i servizi e dove i percorsi si interrompono — a sostegno delle decisioni di programmazione. Una decisione al termine.</p>
+    <svg viewBox="0 0 340 282" width="100%" style="height:auto;display:block;margin:0 0 20px" role="img" aria-label="Mappa della proposta: dai dati disponibili alla lettura dei bisogni e dei percorsi, fino alle decisioni di programmazione">
+      <defs>
+        <marker id="cm-m" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#8a8275" stroke-width="1.5"/></marker>
+        <marker id="cm-t" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#0e4f4b" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="108" y="4" width="124" height="26" rx="13" fill="#fffdf8" stroke="#e3dccd"/>
+      <text x="170" y="21" text-anchor="middle" font-size="11" fill="#605a4f">Dati già disponibili</text>
+      <line x1="170" y1="30" x2="170" y2="43" stroke="#8a8275" stroke-width="1.5" marker-end="url(#cm-m)"/>
+      <rect x="28" y="46" width="284" height="56" rx="14" fill="#0e4f4b"/>
+      <text x="170" y="71" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="0.3" fill="#ffffff">LETTURA DEI BISOGNI</text>
+      <text x="170" y="89" text-anchor="middle" font-size="11" fill="#cfe6e3">e dei percorsi · sui dati esistenti</text>
+      <line x1="170" y1="102" x2="170" y2="115" stroke="#0e4f4b" stroke-width="1.5" marker-end="url(#cm-t)"/>
+      <rect x="22" y="118" width="296" height="46" rx="12" fill="#0e4f4b14" stroke="#0e4f4b66"/>
+      <text x="170" y="137" text-anchor="middle" font-size="11" fill="#1f3d3a">Come le popolazioni usano i servizi</text>
+      <text x="170" y="152" text-anchor="middle" font-size="11" fill="#1f3d3a">e dove i bisogni restano insoddisfatti</text>
+      <path d="M170,164 C170,180 64,178 64,194" fill="none" stroke="#8a8275" stroke-width="1.4" marker-end="url(#cm-m)"/>
+      <line x1="170" y1="164" x2="170" y2="194" stroke="#8a8275" stroke-width="1.4" marker-end="url(#cm-m)"/>
+      <path d="M170,164 C170,180 276,178 276,194" fill="none" stroke="#8a8275" stroke-width="1.4" marker-end="url(#cm-m)"/>
+      <rect x="10" y="196" width="104" height="78" rx="12" fill="#fffdf8" stroke="#e3dccd"/>
+      <text x="62" y="222" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1b1a16"><tspan x="62" dy="0">Decisioni di</tspan><tspan x="62" dy="13">programmazione</tspan></text>
+      <text x="62" y="252" text-anchor="middle" font-size="9.5" fill="#605a4f"><tspan x="62" dy="0">risorse,</tspan><tspan x="62" dy="12">persone, priorità</tspan></text>
+      <rect x="118" y="196" width="104" height="78" rx="12" fill="#fffdf8" stroke="#e3dccd"/>
+      <text x="170" y="222" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1b1a16"><tspan x="170" dy="0">Verifica degli</tspan><tspan x="170" dy="13">investimenti</tspan></text>
+      <text x="170" y="252" text-anchor="middle" font-size="9.5" fill="#605a4f"><tspan x="170" dy="0">rispondono ai</tspan><tspan x="170" dy="12">bisogni?</tspan></text>
+      <rect x="226" y="196" width="104" height="78" rx="12" fill="#fffdf8" stroke="#e3dccd"/>
+      <text x="278" y="222" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1b1a16"><tspan x="278" dy="0">Case della</tspan><tspan x="278" dy="13">Comunità</tspan></text>
+      <text x="278" y="252" text-anchor="middle" font-size="9.5" fill="#605a4f"><tspan x="278" dy="0">orientate ai</tspan><tspan x="278" dy="12">bisogni osservati</tspan></text>
+    </svg>
+    <div class="synth">
+      <div class="item"><div class="k">Cosa fa</div><div class="v">Ricostruisce come le persone fragili utilizzano i servizi e dove i percorsi si interrompono; individua i bisogni insoddisfatti e propone correzioni.</div></div>
+      <div class="item"><div class="k">Mandato</div><div class="v">Tempo dedicato e protetto, accesso ai flussi dati, raccordo non gerarchico tra i nodi.</div></div>
+      <div class="item"><div class="k">Perimetro</div><div class="v">Pazienti fragili dimessi dai reparti medici di un primo gruppo di comuni, secondo criteri definiti.</div></div>
+      <div class="item"><div class="k">Risultato</div><div class="v">Decisioni di programmazione più informate su personale, servizi e investimenti territoriali — non altri dati.</div></div>
+      <div class="item"><div class="k">Costo</div><div class="v">Essenzialmente quel tempo dedicato; nessuna nuova struttura.</div></div>
+      <div class="item"><div class="k">Autorizzabile perché</div><div class="v">Durata limitata · dati e risorse già disponibili · solo tempo dedicato e protetto · output verificabili a 6 mesi · nessuna nuova struttura.</div></div>
+      <div class="item"><div class="k">Perché autorizzarla</div><div class="v">Consente di verificare, con dati già disponibili, se gli investimenti territoriali stanno rispondendo ai bisogni reali della popolazione — riducendo frammentazione, accessi impropri e interruzioni dei percorsi.</div></div>
+    </div>
+  </section>
+
+  <!-- IL NODO -->
+  <section id="nodo" class="rv">
+    <div class="kicker"><span class="no">01</span> Il nodo</div>
+    <h2>Le criticità si concentrano nelle transizioni tra servizi.</h2>
+    <p>Liste d'attesa, accessi impropri al pronto soccorso, ricoveri ripetuti, cronici senza presa in carico continuativa, Case della Comunità ancora in cerca di una funzione piena. Criticità affrontate separatamente, ma che dicono la stessa cosa: come le popolazioni fragili utilizzano i servizi, e dove i percorsi si interrompono. Si concentrano nelle <strong>transizioni tra servizi</strong> — ed è lì che vanno lette e messe in ordine di priorità.</p>
+    <svg viewBox="0 0 340 200" width="100%" style="height:auto;display:block;margin:14px 0 2px" role="img" aria-label="Criticità diverse che convergono sulle transizioni tra i servizi">
+      <defs><marker id="fn" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#8a8275" stroke-width="1.5"/></marker></defs>
+      <g font-size="10" fill="#605a4f" text-anchor="middle">
+        <rect x="4" y="6" width="78" height="38" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="43" y="29">Liste d'attesa</text>
+        <rect x="90" y="6" width="78" height="38" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="129" y="29">Accessi al PS</text>
+        <rect x="176" y="6" width="78" height="38" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="215" y="29">Riammissioni</text>
+        <rect x="262" y="6" width="74" height="38" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="299" y="29">Cronicità</text>
+      </g>
+      <path d="M43,46 C43,90 150,100 165,128" fill="none" stroke="#8a8275" stroke-width="1.3" marker-end="url(#fn)"/>
+      <path d="M129,46 C129,80 160,100 168,128" fill="none" stroke="#8a8275" stroke-width="1.3" marker-end="url(#fn)"/>
+      <path d="M215,46 C215,80 180,100 172,128" fill="none" stroke="#8a8275" stroke-width="1.3" marker-end="url(#fn)"/>
+      <path d="M299,46 C299,90 190,100 175,128" fill="none" stroke="#8a8275" stroke-width="1.3" marker-end="url(#fn)"/>
+      <rect x="58" y="130" width="224" height="46" rx="12" fill="#0e4f4b"/>
+      <text x="170" y="158" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">Le transizioni tra i servizi</text>
+    </svg>
+    <p class="muted">Il Distretto sta investendo risorse rilevanti in Case della Comunità, COT, Ospedali di Comunità, telemedicina e assistenza domiciliare. In questa fase, il costo maggiore non è avviare questa lettura dei bisogni: <span class="accent">è continuare ad allocare risorse senza sapere se stanno rispondendo ai bisogni reali della popolazione.</span></p>
+  </section>
+
+  <!-- IL PERCORSO -->
+  <section id="percorso" class="rv">
+    <div class="kicker"><span class="no">02</span> Lo stesso percorso</div>
+    <h2>Lo stesso percorso, con e senza una lettura dei bisogni.</h2>
+    <svg viewBox="0 0 340 272" width="100%" style="height:auto;display:block;margin-top:14px" role="img" aria-label="Stesso paziente dopo la dimissione: senza contatto col territorio finisce in pronto soccorso; con la Casa della Comunità il percorso resta continuo">
+      <defs>
+        <marker id="pj-m" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#8a8275" stroke-width="1.5"/></marker>
+        <marker id="pj-c" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#bf552d" stroke-width="1.5"/></marker>
+        <marker id="pj-t" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#0e4f4b" stroke-width="1.5"/></marker>
+      </defs>
+      <rect x="104" y="4" width="132" height="30" rx="10" fill="#fffdf8" stroke="#e3dccd"/>
+      <text x="170" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b1a16">Paziente dimesso</text>
+      <path d="M150,34 C110,46 86,50 86,72" fill="none" stroke="#bf552d" stroke-width="1.5" marker-end="url(#pj-c)"/>
+      <path d="M190,34 C230,46 254,50 254,72" fill="none" stroke="#0e4f4b" stroke-width="1.5" marker-end="url(#pj-t)"/>
+      <text x="86" y="52" text-anchor="middle" font-size="10" font-weight="800" letter-spacing=".7" fill="#8a8275">OGGI</text>
+      <text x="254" y="48" text-anchor="middle" font-size="10" font-weight="800" letter-spacing=".7" fill="#0e4f4b">CON LA LETTURA</text>
+      <text x="254" y="59" text-anchor="middle" font-size="10" font-weight="800" letter-spacing=".7" fill="#0e4f4b">DEI BISOGNI</text>
+      <g text-anchor="middle">
+        <rect x="12" y="76" width="148" height="46" rx="11" fill="#fffdf8" stroke="#e3dccd"/>
+        <text x="86" y="95" font-size="11" fill="#605a4f"><tspan x="86">Dimissione senza</tspan><tspan x="86" dy="14">contatto col territorio</tspan></text>
+        <path d="M86,122 L86,142" stroke="#8a8275" stroke-width="1.5" marker-end="url(#pj-m)"/>
+        <rect x="12" y="144" width="148" height="44" rx="11" fill="#fffdf8" stroke="#e3dccd"/>
+        <text x="86" y="162" font-size="11" fill="#605a4f"><tspan x="86">Nessuna regia,</tspan><tspan x="86" dy="14">paziente solo</tspan></text>
+        <path d="M86,188 L86,208" stroke="#bf552d" stroke-width="1.5" marker-end="url(#pj-c)"/>
+        <rect x="12" y="210" width="148" height="44" rx="11" fill="#bf552d"/>
+        <text x="86" y="228" font-size="11" font-weight="600" fill="#fff"><tspan x="86">Pronto soccorso,</tspan><tspan x="86" dy="14">nuovo ricovero</tspan></text>
+        <rect x="180" y="76" width="148" height="46" rx="11" fill="#fffdf8" stroke="#0e4f4b40"/>
+        <text x="254" y="95" font-size="11" fill="#1f3d3a"><tspan x="254">Transizione segnalata</tspan><tspan x="254" dy="14">come a rischio</tspan></text>
+        <path d="M254,122 L254,142" stroke="#0e4f4b" stroke-width="1.5" marker-end="url(#pj-t)"/>
+        <rect x="180" y="144" width="148" height="56" rx="11" fill="#0e4f4b14" stroke="#0e4f4b40"/>
+        <text x="254" y="160" font-size="10.5" fill="#1f3d3a"><tspan x="254">Casa della Comunità:</tspan><tspan x="254" dy="13">contatto e regia,</tspan><tspan x="254" dy="13">presa in carico 72 h</tspan></text>
+        <path d="M254,200 L254,220" stroke="#0e4f4b" stroke-width="1.5" marker-end="url(#pj-t)"/>
+        <rect x="180" y="222" width="148" height="44" rx="11" fill="#0e4f4b"/>
+        <text x="254" y="240" font-size="11" font-weight="600" fill="#fff"><tspan x="254">Rientro evitato,</tspan><tspan x="254" dy="14">percorso continuo</tspan></text>
+      </g>
+    </svg>
+    <p class="flow-note">Stesso paziente, stessa dimissione. A cambiare è il <strong>contatto con il territorio</strong>: senza, il percorso si rompe e finisce in pronto soccorso; con la Casa della Comunità come punto di regia, resta continuo.</p>
+  </section>
+
+  <!-- DUE LOGICHE -->
+  <section id="logiche" class="rv">
+    <div class="kicker"><span class="no">03</span> Due logiche a confronto</div>
+    <h2>Dalla lettura per servizi a quella per bisogni e percorsi.</h2>
+    <p class="muted">Quel percorso non è un'eccezione: riflette due modi diversi di leggere il Distretto. Il primo si ferma a ciò che i servizi producono; il secondo segue le persone lungo i loro percorsi, fino agli esiti.</p>
+    <div class="cmp">
+      <div class="hd"><div class="a">Oggi</div><div class="b">La proposta</div></div>
+      <div class="r">
+        <div class="lbl">Punto di partenza</div>
+        <div class="pr"><div class="a">I servizi</div><div class="b">Le persone fragili</div></div>
+      </div>
+      <div class="r">
+        <div class="lbl">Cosa si osserva</div>
+        <div class="pr"><div class="a">Attività e volumi</div><div class="b">I percorsi tra i servizi</div></div>
+      </div>
+      <div class="r">
+        <div class="lbl">Cosa si misura</div>
+        <div class="pr"><div class="a">Quanto si è prodotto</div><div class="b">Dove i bisogni restano insoddisfatti</div></div>
+      </div>
+      <div class="r">
+        <div class="lbl">A cosa porta</div>
+        <div class="pr"><div class="a">Più prestazioni</div><div class="b">Decisioni, e verifica degli esiti</div></div>
+      </div>
+    </div>
+    <p class="flow-note">La prima logica si ferma ai volumi prodotti. La seconda prosegue — dai bisogni della popolazione alle decisioni, fino alla verifica degli esiti.</p>
+  </section>
+
+  <!-- IN CIFRE -->
+  <section id="cifre" class="rv">
+    <div class="kicker"><span class="no">04</span> Il nodo, in cifre</div>
+    <h2>I dati oggi disponibili.</h2>
+    <p class="muted">Prestazioni specialistiche ambulatoriali dei residenti di Sestu (≈21.000 abitanti) — fonte CUP aziendale, 2024.</p>
+    <svg viewBox="0 0 340 138" width="100%" style="height:auto;display:block;margin-top:6px" role="img" aria-label="256.749 prestazioni specialistiche l'anno: il 95% erogate fuori dal territorio, solo il 5% in loco">
+      <text x="12" y="30" font-size="26" font-weight="800" fill="#0e4f4b">256.749</text>
+      <text x="132" y="22" font-size="11" fill="#605a4f">prestazioni specialistiche</text>
+      <text x="132" y="36" font-size="11" fill="#605a4f">ambulatoriali / anno · ≈ 4,38 mln€</text>
+      <rect x="12" y="58" width="316" height="34" rx="7" fill="#bf552d"/>
+      <rect x="12" y="58" width="15.8" height="34" rx="7" fill="#0e4f4b"/>
+      <rect x="20" y="58" width="8" height="34" fill="#0e4f4b"/>
+      <text x="182" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">95% fuori dal territorio</text>
+      <g font-size="11" fill="#605a4f">
+        <rect x="12" y="112" width="12" height="12" rx="3" fill="#0e4f4b"/><text x="30" y="122">In loco — 5%</text>
+        <rect x="120" y="112" width="12" height="12" rx="3" fill="#bf552d"/><text x="138" y="122">Fuori dal territorio — 95%</text>
+      </g>
+    </svg>
+    <p class="flow-note">Questi numeri fotografano un solo passaggio. Il problema è più ampio: è il <strong>ritardo con cui il bisogno di salute viene soddisfatto</strong>, e cambia da un setting all'altro — l'accesso al pronto soccorso al posto di una presa in carico, la visita specialistica che slitta, l'assistenza domiciliare che parte tardi. Un ritardo oggi non quantificato: misurarlo, transizione per transizione, è il primo lavoro del progetto.</p>
+    <p class="small" style="margin-top:12px">I dati hanno finalità descrittiva ed esplorativa; la baseline distrettuale sarà definita nella fase iniziale del progetto.</p>
+  </section>
+
+  <!-- IL METODO -->
+  <section id="metodo" class="rv">
+    <div class="kicker"><span class="no">05</span> Un metodo, non un risultato</div>
+    <h2>Lo stesso metodo, nella progettazione di Sestu.</h2>
+    <p>Quello che si propone non è un esito già raggiunto, ma un <strong>modo di lavorare</strong>: partire dai dati delle popolazioni e dei flussi per proporre variazioni motivate, invece di intervenire a intuito. Applicato alla proposta di progettazione della Casa della Comunità di Sestu, questo approccio ha mostrato di poter orientare scelte concrete prima di definire l'offerta.</p>
+    <p class="muted">Resta, come tutto il resto, da verificare: né quella progettazione né questa proposta sono state autorizzate. Il valore non sta in un risultato acquisito, ma in un metodo sostenibile per decidere — ed è esattamente ciò che il pilota serve a mettere alla prova.</p>
+  </section>
+
+  <!-- LA FUNZIONE -->
+  <section id="funzione" class="rv">
+    <div class="kicker"><span class="no">06</span> La lettura dei bisogni</div>
+    <h2>Natura e compiti.</h2>
+    <p>Il Distretto governa bene i singoli servizi, molto meno le relazioni tra di essi: oggi nessuno legge in modo sistematico come le persone fragili attraversano i servizi e dove i percorsi si interrompono. La proposta affida questo compito a una <strong>figura dedicata, già in organico</strong>, che lavora sui dati esistenti. Nel concreto, la figura:</p>
+    <svg viewBox="0 0 340 310" width="100%" style="height:auto;display:block;margin-top:12px" role="img" aria-label="Ciclo continuo: definisce la coorte, costruisce la baseline, mappa i percorsi, individua le rotture, propone correzioni, monitora gli esiti">
+      <defs><marker id="cy" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#0e4f4b" stroke-width="1.5"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="128" y="6" width="84" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="170" y="23" font-size="9.5" fill="#1f3d3a"><tspan x="170">Definisce</tspan><tspan x="170" dy="12">la coorte</tspan></text>
+        <rect x="246" y="70" width="88" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="290" y="87" font-size="9.5" fill="#1f3d3a"><tspan x="290">Costruisce</tspan><tspan x="290" dy="12">la baseline</tspan></text>
+        <rect x="246" y="200" width="88" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="290" y="217" font-size="9.5" fill="#1f3d3a"><tspan x="290">Mappa</tspan><tspan x="290" dy="12">i percorsi</tspan></text>
+        <rect x="128" y="264" width="84" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="170" y="281" font-size="9.5" fill="#1f3d3a"><tspan x="170">Individua</tspan><tspan x="170" dy="12">le rotture</tspan></text>
+        <rect x="6" y="200" width="88" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="50" y="217" font-size="9.5" fill="#1f3d3a"><tspan x="50">Propone</tspan><tspan x="50" dy="12">correzioni</tspan></text>
+        <rect x="6" y="70" width="88" height="40" rx="10" fill="#0e4f4b14" stroke="#0e4f4b40"/><text x="50" y="87" font-size="9.5" fill="#1f3d3a"><tspan x="50">Monitora</tspan><tspan x="50" dy="12">gli esiti</tspan></text>
+        <text x="170" y="150" font-size="11" font-weight="700" fill="#0e4f4b">in continuo</text>
+        <text x="170" y="166" font-size="9" fill="#8a8275">sui dati esistenti</text>
+        <path d="M212,30 C245,38 256,52 264,68" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+        <path d="M290,110 L290,196" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+        <path d="M268,240 C258,256 240,266 214,272" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+        <path d="M128,284 C100,278 78,268 70,242" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+        <path d="M50,200 L50,114" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+        <path d="M72,68 C80,52 100,40 126,32" fill="none" stroke="#0e4f4b" stroke-width="1.3" marker-end="url(#cy)"/>
+      </g>
+    </svg>
+    <p class="muted">Lavora su pochi indicatori misurabili — riammissioni a 30 gg, accessi al PS, presa in carico entro 72 h, attivazioni ADI oltre la soglia — mettendo in relazione flussi oggi separati (ospedale, ADI, specialistica) sulla stessa popolazione.</p>
+    <h3>Cosa aggiunge</h3>
+    <p class="muted">Chi programma non governa direttamente le transizioni: governa risorse, personale, priorità e investimenti. Questa lettura rende quelle decisioni meglio informate e, nel tempo, può documentare sulla base dei dati se gli investimenti del PNRR stanno rispondendo ai bisogni reali della popolazione. Non introduce un costo fine a sé stesso: supporta un impiego più mirato delle risorse già disponibili.</p>
+  </section>
+
+  <!-- POSIZIONAMENTO -->
+  <section id="posizionamento" class="rv">
+    <div class="kicker"><span class="no">07</span> Posizionamento</div>
+    <h2>Rapporto con le funzioni esistenti.</h2>
+    <p class="muted">La lettura dei bisogni non sostituisce le funzioni già presenti: ne raccorda le prospettive lungo i percorsi assistenziali. Ciascuna mantiene il proprio ruolo.</p>
+    <svg viewBox="0 0 340 250" width="100%" style="height:auto;display:block;margin:6px 0 4px" role="img" aria-label="La lettura dei bisogni al centro, che raccorda controllo di gestione, COT, funzione epidemiologica e direzioni di struttura senza sovrapporsi">
+      <g text-anchor="middle">
+        <line x1="170" y1="125" x2="170" y2="44" stroke="#cdbfa3" stroke-width="1.4"/>
+        <line x1="170" y1="125" x2="170" y2="206" stroke="#cdbfa3" stroke-width="1.4"/>
+        <line x1="120" y1="125" x2="58" y2="125" stroke="#cdbfa3" stroke-width="1.4"/>
+        <line x1="220" y1="125" x2="282" y2="125" stroke="#cdbfa3" stroke-width="1.4"/>
+        <rect x="104" y="14" width="132" height="34" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="170" y="35" font-size="10.5" fill="#605a4f">Controllo di gestione</text>
+        <rect x="104" y="202" width="132" height="34" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="170" y="223" font-size="10.5" fill="#605a4f">Funzione epidemiologica</text>
+        <rect x="2" y="106" width="108" height="40" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="56" y="123" font-size="10" fill="#605a4f"><tspan x="56">Direzioni di</tspan><tspan x="56" dy="12">struttura</tspan></text>
+        <rect x="230" y="106" width="108" height="40" rx="10" fill="#fffdf8" stroke="#e3dccd"/><text x="284" y="129" font-size="10.5" fill="#605a4f">COT</text>
+        <rect x="108" y="101" width="124" height="50" rx="13" fill="#0e4f4b"/><text x="170" y="122" font-size="11" font-weight="800" fill="#fff"><tspan x="170">LETTURA DEI</tspan><tspan x="170" dy="13">BISOGNI</tspan></text>
+      </g>
+    </svg>
+    <div class="pos">
+      <div class="it">
+        <div class="nm">Controllo di gestione</div>
+        <div class="ds">Misura attività e costi — quanto si è fatto e quanto è costato. <b>ne valorizza i dati</b> e li integra con la lettura dei bisogni e dei percorsi, senza sovrapporsi.</div>
+      </div>
+      <div class="it">
+        <div class="nm">Centrale Operativa Territoriale</div>
+        <div class="ds">Opera sul singolo caso, in tempo reale. <b>lavora invece sul fenomeno ricorrente</b>, in forma aggregata: non gestisce il paziente, riconosce che quel tipo di transizione genera rientri.</div>
+      </div>
+      <div class="it">
+        <div class="nm">Funzione epidemiologica</div>
+        <div class="ds">Analizza la popolazione in senso stretto. <b>ne raccorda la prospettiva con quella organizzativa</b>, lungo i percorsi di presa in carico — il punto in cui oggi le due non si parlano.</div>
+      </div>
+      <div class="it">
+        <div class="nm">Direzioni di struttura e coordinamenti</div>
+        <div class="ds">Mantengono la piena responsabilità delle rispettive aree. <b>offre elementi di lettura trasversale</b>, non interviene sulla gestione delle strutture.</div>
+      </div>
+    </div>
+    <p class="flow-note">La lettura dei bisogni non valuta le performance delle strutture, non produce classifiche tra servizi e non esercita controllo gerarchico. Legge fenomeni ricorrenti e produce elementi di supporto alla decisione.</p>
+  </section>
+
+  <!-- RISCHIO IN ATTESA -->
+  <section id="attesa" class="rv">
+    <div class="kicker"><span class="no">08</span> I bisogni durante l'attesa</div>
+    <h2>I bisogni non sono uniformi durante l'attesa.</h2>
+    <p>L'estensione delle liste d'attesa dipende da offerta, domanda e organizzazione: fattori che esulano da questa lettura. Ma l'attesa <strong>non è tempo neutro</strong>: per i pazienti più fragili è il momento in cui una condizione controllabile peggiora, l'autonomia si perde, un percorso si interrompe, un ricovero evitabile diventa inevitabile. Il peso dell'attesa non si misura in giorni, ma in ciò che accade durante quei giorni.</p>
+    <p class="muted">L'attesa, infatti, non è uniforme: alcuni pazienti possono attendere senza danno, altri no. La lettura dei bisogni mira quindi a:</p>
+    <ul class="clean teal">
+      <li>identificare i pazienti più vulnerabili tra quelli in lista;</li>
+      <li>intercettare precocemente i peggioramenti;</li>
+      <li>ridurre il danno associato all'attesa;</li>
+      <li>definire le priorità su base clinica e organizzativa, anziché puramente cronologica.</li>
+    </ul>
+    <p class="muted">L'obiettivo non è modificare le priorità cliniche definite dagli specialisti, ma intercettare precocemente i bisogni assistenziali e organizzativi che emergono durante l'attesa.</p>
+    <p class="flow-note">Un modo per rispondere ai bisogni anche quando il tempo di attesa non può essere ridotto subito.</p>
+  </section>
+
+  <!-- PERCHÉ ORA -->
+  <section id="perche-ora" class="rv">
+    <div class="kicker"><span class="no">09</span> Tempestività dell'avvio</div>
+    <h2>Perché avviarla in questa fase.</h2>
+    <ul class="clean teal">
+      <li>Gli investimenti territoriali sono già in corso.</li>
+      <li>Senza una conoscenza strutturata dei bisogni e dei percorsi è difficile capire se stanno rispondendo ai bisogni reali della popolazione.</li>
+      <li>Il pilota riduce il rischio di allocare risorse senza evidenza di impatto.</li>
+      <li>La sperimentazione è limitata, reversibile e misurabile.</li>
+      <li>Il risultato atteso non è una promessa di riduzione immediata delle liste, ma una maggiore capacità di programmazione basata sui bisogni.</li>
+    </ul>
+  </section>
+
+  <!-- IL PILOTA -->
+  <section id="pilota" class="rv">
+    <div class="kicker"><span class="no">10</span> Progetto pilota · 6 mesi</div>
+    <h2>Impianto del progetto pilota.</h2>
+    <p class="muted">Sperimenta su scala limitata, sui dati esistenti, e non sottrae competenze a nessuno. È reversibile per costruzione: a sei mesi, sulla base dei risultati, si decide se proseguire o chiudere.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Popolazione target</h3>
+      <p class="muted" style="margin:0">Pazienti dimessi dai reparti medici di un primo gruppo di comuni. A titolo indicativo: età ≥ 75 anni (o ≥ 65 con pluripatologia), almeno due patologie croniche attive e almeno un ricovero o accesso al PS nei dodici mesi precedenti. Criteri e soglie concordati prima dell'avvio, così da rendere la coorte definita e replicabile.</p>
+    </div>
+    <h3>Indicatori — baseline nel primo mese</h3>
+    <div class="meas">
+      <span>Presa in carico ≤ 72 h</span>
+      <span>Riammissioni a 30 gg</span>
+      <span>Accessi al PS a 30 gg</span>
+      <span>Attivazioni ADI oltre la soglia</span>
+    </div>
+    <h3>Tappe</h3>
+    <div class="tl">
+      <div class="step"><div class="dot"></div><div class="when">Mese 1</div><div class="what">Definizione della coorte, baseline degli indicatori e mappatura della transizione attuale.</div></div>
+      <div class="step"><div class="dot"></div><div class="when">Mesi 2–3</div><div class="what">Individuazione dei punti di rottura e protocollo essenziale di dimissione protetta.</div></div>
+      <div class="step"><div class="dot"></div><div class="when">Mesi 4–5</div><div class="what">Monitoraggio degli indicatori e azioni correttive in corso d'opera.</div></div>
+      <div class="step"><div class="dot"></div><div class="when">Mese 6</div><div class="what">Report conclusivo con risultati, miglioramenti osservati e proposta di estensione.</div></div>
+    </div>
+    <p class="small" style="margin-top:16px">Costo: essenzialmente il tempo dedicato e protetto di una figura già in organico, più il supporto all'accesso ai dati. Obiettivi esplorativi di miglioramento (a titolo indicativo, 15–20% su riammissioni e accessi impropri al PS), da validare sulla baseline stessa.</p>
+  </section>
+
+  <!-- COSA PRODUCE -->
+  <section id="produce" class="rv">
+    <div class="kicker"><span class="no">11</span> Cosa produce</div>
+    <h2>I prodotti attesi entro dodici mesi.</h2>
+    <p class="flow-note">L'obiettivo non è produrre ulteriori dati, ma consentire decisioni più sicure sull'impiego di personale, servizi e investimenti territoriali.</p>
+    <p class="muted">Gli strumenti che lo rendono possibile, entro dodici mesi:</p>
+    <ul class="clean">
+      <li>Una mappa delle popolazioni prioritarie del Distretto</li>
+      <li>Una mappa delle transizioni più critiche per la continuità delle cure</li>
+      <li>Un cruscotto direzionale sull'andamento delle transizioni</li>
+      <li>Una proposta di azioni correttive e riallocazione delle risorse</li>
+      <li>Una proposta di impiego di CDC, COT e Ospedali di Comunità sui bisogni osservati</li>
+    </ul>
+    <p class="flow-note">Questa lettura può fornire alle Case della Comunità una conoscenza delle popolazioni prioritarie e delle transizioni più critiche per la continuità delle cure, contribuendo a orientarne progressivamente le attività verso i bisogni osservati.</p>
+    <h3>Popolazioni prioritarie in avvio</h3>
+    <ul class="clean teal">
+      <li>Fragili dimessi dall'ospedale, esposti a rientri evitabili</li>
+      <li>In attesa con bisogni clinici o organizzativi a maggiore complessità</li>
+      <li>Frequent users e alto consumo di risorse</li>
+      <li>Chi interrompe o abbandona i percorsi assistenziali</li>
+    </ul>
+  </section>
+
+  <!-- DALL'ANALISI ALL'AZIONE -->
+  <section id="azione" class="rv">
+    <div class="kicker"><span class="no">12</span> Dall'analisi all'azione</div>
+    <h2>Osservare per intervenire.</h2>
+    <p class="muted">L'obiettivo del progetto non è produrre ulteriori report, ma individuare <strong>interventi organizzativi concreti</strong> a partire dalle criticità osservate:</p>
+    <div class="a2a">
+      <div class="row"><div class="obs">Transizione ospedale-domicilio</div><div class="arr">→</div><div class="act">Contatto infermieristico entro 72 h</div></div>
+      <div class="row"><div class="obs">Pazienti fragili in attesa</div><div class="arr">→</div><div class="act">Monitoraggio territoriale strutturato</div></div>
+      <div class="row"><div class="obs">Accessi ripetuti al pronto soccorso</div><div class="arr">→</div><div class="act">Percorso dedicato CdC–COT–MMG</div></div>
+      <div class="row"><div class="obs">Elevato consumo di risorse</div><div class="arr">→</div><div class="act">Revisione del percorso assistenziale</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Nella pratica</h3>
+      <p class="muted" style="margin:0 0 9px"><strong>Casa della Comunità</strong> — riceve l'elenco dei pazienti fragili dimessi e attiva il contatto infermieristico entro 72 ore dalla dimissione, senza attendere che sia il paziente a presentarsi.</p>
+      <p class="muted" style="margin:0 0 9px"><strong>COT</strong> — accanto ai singoli casi, riceve le transizioni che generano più rientri e agisce sul tipo di passaggio, non solo sull'episodio.</p>
+      <p class="muted" style="margin:0"><strong>ADI</strong> — per i pazienti a maggiore complessità, viene attivata su un criterio condiviso, prima del peggioramento anziché dopo un nuovo accesso.</p>
+    </div>
+    <p class="muted">La conoscenza delle popolazioni prioritarie può inoltre contribuire a orientare quote dedicate dell'offerta specialistica verso percorsi territoriali strutturati e monitorati.</p>
+    <p class="flow-note">Ogni intervento nasce da un'osservazione e viene verificato sugli stessi indicatori: <strong>conoscenza, azione, verifica dell'effetto.</strong></p>
+  </section>
+
+  <!-- GOVERNANCE -->
+  <section id="governance" class="rv">
+    <div class="kicker"><span class="no">13</span> Governance</div>
+    <h2>Il ruolo nelle decisioni.</h2>
+    <p>Questa lettura aggiunge alla programmazione una conoscenza oggi assente: come le popolazioni utilizzano i servizi e dove i percorsi si interrompono, messi in ordine di priorità. Gli elementi che produce hanno natura istruttoria — entrano nel ciclo di programmazione e vengono discussi e tradotti in scelte nelle sedi competenti. Si affianca agli strumenti esistenti, senza creare nuovi livelli o strutture; la decisione resta a chi ha la responsabilità di risorse e priorità.</p>
+    <h3>Condizioni operative per l'avvio</h3>
+    <ul class="clean">
+      <li><strong>Tempo dedicato e protetto</strong>, formalizzato da un mandato esplicito, per preservare la lettura dall'operatività quotidiana</li>
+      <li><strong>Accesso ai dati</strong> già disponibili, necessari a baseline e monitoraggio</li>
+      <li><strong>Perimetro limitato</strong>: una sola transizione, una popolazione definita — gradualità come misura di sicurezza</li>
+    </ul>
+  </section>
+
+  <footer class="rv">
+    <div class="compliance">
+      <span>DM 77/2022</span>
+      <span>PNRR · Missione 6 Salute</span>
+    </div>
+    <p class="small">Programmazione territoriale basata sui bisogni della popolazione.</p>
+    <p class="small">Documento di lavoro · Maggio 2026 · versione estesa su richiesta.</p>
+  </footer>
+
+</main>
+
+<script>
+  // progress bar
+  var bar=document.getElementById('bar');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=(h.scrollHeight-h.clientHeight)||1;
+    bar.style.width=(h.scrollTop/max*100)+'%';
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  // active chip highlight
+  var chips=Array.prototype.slice.call(document.querySelectorAll('#chips a'));
+  var secs=chips.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var i=secs.indexOf(e.target);
+        chips.forEach(function(c){c.classList.remove('active');});
+        if(chips[i]){chips[i].classList.add('active');
+          chips[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){if(s)spy.observe(s);});
+</script>
+</body>
+</html>
